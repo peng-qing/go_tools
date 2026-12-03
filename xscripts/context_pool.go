@@ -34,8 +34,11 @@ func NewContextPool(opts ...xpool.Option[*ScriptContext]) *ContextPool {
 }
 
 // Get 从对象池获取上下文对象
-func (p *ContextPool) Get() *ScriptContext {
-	return p.p.Get()
+func (p *ContextPool) Get(actorID uint64, actorType uint32) *ScriptContext {
+	ctx := p.p.Get()
+	ctx.pool = p
+	ctx.init(actorID, actorType)
+	return ctx
 }
 
 // put 私有化放回
@@ -55,6 +58,6 @@ func InitContextPoolWithOptions(opts ...xpool.Option[*ScriptContext]) {
 }
 
 // GetContext 从全局对象池获取上下文对象
-func GetContext() *ScriptContext {
-	return gCtxPool.Load().Get()
+func GetContext(actorID uint64, actorType uint32) *ScriptContext {
+	return gCtxPool.Load().Get(actorID, actorType)
 }
